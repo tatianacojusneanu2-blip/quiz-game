@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Safety Quiz</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+  text-align: center;
+  margin: 0;
+}
+
+/* START SCREEN */
+#startScreen {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+}
+
+#startScreen h1 {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+#startBtn {
+  padding: 15px 30px;
+  font-size: 18px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: #22c55e;
+  color: white;
+  transition: 0.2s;
+}
+
+#startBtn:hover {
+  transform: scale(1.05);
+}
+
+/* GAME */
+.container {
+  max-width: 600px;
+  margin: auto;
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 40px;
+}
+
+button.answer {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: #22c55e;
+  color: white;
+  font-size: 16px;
+  transition: 0.2s;
+}
+
+button.answer:hover {
+  transform: scale(1.02);
+}
+
+.correct { background: #16a34a !important; }
+.wrong { background: #ef4444 !important; }
+
+.hidden { display: none; }
+
+/* NEXT BUTTON UPGRADED */
+#nextBtn {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  font-size: 18px;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 15px;
+
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+  transition: all 0.25s ease;
+}
+
+#nextBtn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(59, 130, 246, 0.6);
+}
+
+#nextBtn:active {
+  transform: scale(0.98);
+}
+</style>
+</head>
+
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+  <h1>🛡️ Cyber Safety Quiz</h1>
+  <p>Testează-ți cunoștințele despre siguranța online</p>
+  <button id="startBtn">▶ Start Game</button>
+</div>
+
+<!-- GAME -->
+<div class="container hidden" id="game">
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+  <button id="nextBtn" class="hidden">Next</button>
+  <h3 id="score"></h3>
+</div>
+
+<script>
+const questions = [
+  { q:"Cea mai sigură parolă?", a:["123456","parola","Xy9!kL@2","nume123"], c:2 },
+  { q:"Ce faci când detectezi e-mail suspect?", a:["Click","Ignori","Raportezi","Forward"], c:1 },
+  { q:"Ce este phishing-ul?", a:["Joc","Atac online","App","Browser"], c:1 },
+  { q:"Este ok să dai date personale online?", a:["Da","Nu","Uneori","Oricui"], c:1 },
+  { q:"Ce faci dacă ești hărțuit online?", a:["Răspunzi","Raportezi","Dai date","Întâlnire"], c:1 },
+  { q:"Ce faci cu un link suspect?", a:["Sigur","Dubios","Google","YouTube"], c:1 },
+  { q:"Este bine să te conectezi la o rețea WiFi publică?", a:["Da","Nu","Uneori","Ok"], c:1 },
+  { q:"Ce faci dacă primești un mesaj necunoscut?", a:["Răspunzi","Ignori","Dai info","Suni"], c:1 },
+  { q:"Ce este 2FA?", a:["2 parole","Parolă+cod","Joc","Virus"], c:1 },
+  { q:"Este ok să împarți o parolă?", a:["Da","Nu","Uneori","Ok"], c:1 }
+];
+
+let i = 0;
+let score = 0;
+
+const startScreen = document.getElementById("startScreen");
+const game = document.getElementById("game");
+
+const qEl = document.getElementById("question");
+const aEl = document.getElementById("answers");
+const nextBtn = document.getElementById("nextBtn");
+const scoreEl = document.getElementById("score");
+
+document.getElementById("startBtn").onclick = () => {
+  startScreen.style.display = "none";
+  game.classList.remove("hidden");
+  loadQ();
+};
+
+function loadQ() {
+  aEl.innerHTML = "";
+  nextBtn.classList.add("hidden");
+
+  let q = questions[i];
+  qEl.innerText = q.q;
+
+  q.a.forEach((text, idx) => {
+    const btn = document.createElement("button");
+    btn.classList.add("answer");
+    btn.innerText = text;
+
+    btn.onclick = () => {
+      if (idx === q.c) {
+        btn.classList.add("correct");
+        score++;
+      } else {
+        btn.classList.add("wrong");
+      }
+
+      Array.from(aEl.children).forEach((b, j) => {
+        b.disabled = true;
+        if (j === q.c) b.classList.add("correct");
+      });
+
+      nextBtn.classList.remove("hidden");
+    };
+
+    aEl.appendChild(btn);
+  });
+}
+
+nextBtn.onclick = () => {
+  i++;
+  if (i < questions.length) {
+    loadQ();
+  } else {
+    qEl.innerText = "🎉 Game Over!";
+    aEl.innerHTML = "";
+    nextBtn.style.display = "none";
+    scoreEl.innerText = `Scor: ${score}/10`;
+  }
+};
+</script>
+
+</body>
+</html>
